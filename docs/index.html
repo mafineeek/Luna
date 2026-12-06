@@ -327,7 +327,7 @@
     </div>
     <p class="note"><b>Inteligentna kontrola aplikacji (Windows 11):</b> jeśli jest u Ciebie włączona, Windows na razie zablokuje Lunę z wydania – nie pozwala uruchamiać nowych programów bez podpisu cyfrowego. Rozwiązaniem będzie <b>Luna Web Browser ze Sklepu Microsoft</b> – wersja podpisana przez Microsoft, aktualizowana przez Sklep; jest teraz w certyfikacji i pojawi się w Sklepie po jej zakończeniu. Do tego czasu uruchom Lunę z kodu źródłowego (poniżej). Bez podpisu przy pierwszym uruchomieniu Windows może pokazać „System Windows ochronił ten komputer”
       (kliknij <b>Więcej informacji → Uruchom mimo to</b>), a macOS – „Rzecz »Luna« nie została otwarta” (obejście – w karcie macOS wyżej). Pierwsze uruchomienie otworzy przewodnik,
-      który pokaże, co gdzie jest, i przeniesie Twoje zakładki, historię i hasła. Nowe wersje Luna pobiera i instaluje sama
+      który pokaże, co gdzie jest, i przeniesie Twoje zakładki, historię i hasła (na Windows; na macOS i Linuksie zakładki wczytasz z pliku HTML). Nowe wersje Luna pobiera i instaluje sama
       (na Windows, macOS i Linuksie – po sprawdzeniu sumy kontrolnej, przy zamknięciu; wyłączysz to w Ustawienia → Aktualizacje).</p>
     <details style="margin-top:18px"><summary>Uruchomienie z kodu źródłowego (dla twórców)</summary>
       <p>Z Pythonem 3.12 lub nowszym:</p>
@@ -384,11 +384,11 @@ python luna.py<button class="copy">Kopiuj</button></div>
       <p>Nie, ale najczęściej używane rzeczy są wbudowane: blokada reklam, menedżer haseł, tłumacz, tryb ciemny, SponsorBlock, zrzuty ekranu.</p></details>
     <details><summary>Jak zaktualizować Lunę?</summary>
       <p>Nie musisz. Zainstalowana Luna (Windows, macOS i Linux) sama sprawdza nowe wydania, pobiera je w tle, sprawdza sumę kontrolną
-        (na Windows także podpis), a instaluje go przy zamknięciu – albo od razu po kliknięciu „Uruchom ponownie i zaktualizuj”. Karty, hasła i
+        SHA-256 z tego samego wydania, a instaluje go przy zamknięciu – albo od razu po kliknięciu „Uruchom ponownie i zaktualizuj”. Karty, hasła i
         ustawienia zostają. Na Androidzie Luna pobiera nową wersję i otwiera systemowe okno instalacji. Na Macu dzięki temu ostrzeżenie Apple omijasz tylko raz, przy pierwszej instalacji.</p></details>
     <details><summary>Jak przenieść dane z innej przeglądarki?</summary>
-      <p>Przewodnik przy pierwszym uruchomieniu importuje zakładki, historię i hasła z Chrome, Edge, Brave, Opery i Vivaldi. Zakładki z
-        Firefoksa albo Safari wczytasz z pliku HTML (Zakładki → Importuj plik).</p></details>
+      <p>Przewodnik przy pierwszym uruchomieniu importuje zakładki, historię i hasła z Chrome, Edge, Brave, Opery i Vivaldi – na razie na Windows. Na macOS i Linuksie, a także z
+        Firefoksa albo Safari, zakładki wczytasz z pliku HTML (Zakładki → Importuj plik).</p></details>
     <details><summary>Gdzie są moje dane?</summary>
       <p>Tylko na Twoim komputerze – w folderze użytkownika, w plikach zaczynających się od <code>.luna</code>. Hasła są szyfrowane przez
         system (Windows DPAPI, na Linuksie i macOS pęk kluczy systemu). Szczegóły w <a href="privacy.html">polityce prywatności</a>.</p></details>

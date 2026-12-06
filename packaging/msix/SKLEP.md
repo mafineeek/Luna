@@ -35,6 +35,10 @@ Co Luna robi inaczej, gdy działa jako aplikacja ze Sklepu (rozpoznaje to sama �
    - *Właściwości:* kategoria „Produktywność” albo „Narzędzia i programy użytkowe”; adres polityki prywatności:
      https://z4k0lzakol.github.io/Luna/privacy.html; strona: https://z4k0lzakol.github.io/Luna/.
    - *Klasyfikacja wiekowa:* kwestionariusz IARC – przeglądarka daje dostęp do nieograniczonych treści internetu.
+     Wypełniony 4.12.2026 dla „Luna Web Browser” (firma: Kasper Stęclik); oznaczenia są aktywne.
+     **Global Rating ID: `a4aa6f78-758b-8282-80c0-3fd23a70c99b`** – w innych sklepach korzystających z IARC
+     (np. Google Play przy Lunie na Androida) wpisz ten numer zamiast wypełniać kwestionariusz od nowa.
+     Nowy kwestionariusz trzeba wypełnić tylko wtedy, gdy zmiana w Lunie zmieniłaby odpowiedzi.
    - *Pakiety:* wgraj plik `.msix` z kroku 4.
    - *Opcje zgłoszenia → ograniczone funkcje:* pakiet deklaruje `runFullTrust`. Uzasadnienie (po angielsku):
      „Luna is a desktop web browser built with Qt WebEngine (Chromium). It is a classic Win32 desktop application

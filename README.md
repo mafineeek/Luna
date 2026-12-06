@@ -191,7 +191,7 @@ curl -fsSL https://raw.githubusercontent.com/z4k0lzakol/Luna/main/packaging/inst
 
 Jeśli wolisz .dmg: po pierwszej próbie otwarcia wejdź w **Ustawienia systemowe → Prywatność i ochrona**, przewiń w dół i kliknij **Otwórz mimo to** przy Lunie (albo w Terminalu: `xattr -dr com.apple.quarantine /Applications/Luna.app`). Wystarczy raz – kolejne wersje Luna pobiera i instaluje sama, już bez ostrzeżenia. Instrukcja jest też w samym .dmg.
 
-Przy pierwszym uruchomieniu otworzy się **przewodnik**: przeniesie zakładki, historię i hasła z Chrome, Edge, Brave, Opery albo Vivaldi i pomoże ustawić wygląd, widgety i AI. Nowe wersje Luna pobiera i instaluje sama (Windows, macOS i Linux); na Androidzie pobiera je i otwiera okno instalacji.
+Przy pierwszym uruchomieniu otworzy się **przewodnik**: przeniesie zakładki, historię i hasła z Chrome, Edge, Brave, Opery albo Vivaldi (na Windows; na macOS i Linuksie zakładki wczytasz z pliku HTML) i pomoże ustawić wygląd, widgety i AI. Nowe wersje Luna pobiera i instaluje sama (Windows, macOS i Linux); na Androidzie pobiera je i otwiera okno instalacji.
 
 Wersje na Linuksa i macOS to pierwsze wydania na tych systemach – część funkcji powstała z myślą o Windows (np. sterowanie odtwarzaczami przez system). [Zgłoś](https://github.com/z4k0lzakol/Luna/issues/new/choose), jeśli coś nie działa.
 
