@@ -61,6 +61,8 @@ class _BrowserScreenState extends State<BrowserScreen> with WidgetsBindingObserv
 
   bool _barVisible = true;
   bool _editing = false;
+  String? _editId;
+  bool _afterEdit = false;   // klawiatura pola adresu jeszcze się chowa – strony czekają z powrotem do pełnego rozmiaru   // karta, do której trafi wpisany adres (w podziale – ta, której pole dotknięto)
   final _addr = TextEditingController();
   final _addrFocus = FocusNode();
   List<Entry> _sugg = [];
@@ -387,10 +389,34 @@ class _BrowserScreenState extends State<BrowserScreen> with WidgetsBindingObserv
 
   /// Ramka strony: cienki nagłówek (litera strony, tytuł) i zaokrąglona strona.
   Widget _frame(TabData t, {bool bottomPane = false}) {
-    if (t.isHome) {
-      return HomeView(s: s, onOpen: (u) => _openIn(t, u), onSpaces: _spaces, onLater: () => _openTabs(segment: 1), onSearch: _startEditing);
-    }
     final active = t.id == s.currentId;
+    if (t.isHome) {
+      final home = HomeView(
+          s: s,
+          onOpen: (u) => _openIn(t, u),
+          onSpaces: _spaces,
+          onLater: () => _openTabs(segment: 1),
+          onSearch: () {
+            // w podziale: szukanie z ekranu nowej karty trafia do tej strony, a nie do drugiej (np. grającej muzyki)
+            if (_split && !active) s.activate(t.id);
+            _startEditing();
+          });
+      if (!_split) return home;
+      return Listener(
+        onPointerDown: (_) {
+          if (!active) s.activate(t.id);
+        },
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(8, bottomPane ? 0 : 4, 8, 8),
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20), border: Border.all(color: active ? const Color(0xFF8A8A8A) : const Color(0xFF2A2A2A))),
+            child: ClipRRect(borderRadius: BorderRadius.circular(20), child: home),
+          ),
+        ),
+      );
+    }
     final progress = _progress.putIfAbsent(t.id, () => ValueNotifier(1));
     final landscape = _o == Orientation.landscape;
     final error = _errors[t.id];
@@ -624,12 +650,21 @@ class _BrowserScreenState extends State<BrowserScreen> with WidgetsBindingObserv
   }
 
   void _go(String text) {
+    final target = s.byId(_editId ?? '') ?? s.current;
     _stopEditing();
-    _open(s.resolve(text));
+    _openIn(target, s.resolve(text));
+  }
+
+  /// Nazwa strony w podziale, której dotyczy pole adresu (podpowiedź w polu).
+  String get _editWhere {
+    if (!_split) return '';
+    final first = (_editId ?? s.currentId) == _sTop;
+    return _o == Orientation.landscape ? (first ? 'lewa strona' : 'prawa strona') : (first ? 'górna strona' : 'dolna strona');
   }
 
   void _startEditing() {
     final cur = s.current;
+    _editId = cur.id;
     _addr.text = cur.isHome ? '' : cur.url;
     _addr.selection = TextSelection(baseOffset: 0, extentOffset: _addr.text.length);
     setState(() {
@@ -641,6 +676,7 @@ class _BrowserScreenState extends State<BrowserScreen> with WidgetsBindingObserv
   }
 
   void _stopEditing() {
+    _afterEdit = true;
     _addrFocus.unfocus();
     setState(() => _editing = false);
   }
@@ -1067,8 +1103,16 @@ f();document.addEventListener('DOMContentLoaded',f);})();''');
   /// powiększa tylko fragment z filmem. Strona nie jest zmieniana – zmiany w niej psuły odtwarzacz YouTube.
   Widget _pipFit(TabData t, Widget view) => LayoutBuilder(builder: (ctx, box) {
         final pip = _pip && t.id == s.currentId;
-        if (!pip) _pageSize[t.id] = box.biggest;
-        final size = pip ? (_pageSize[t.id] ?? box.biggest) : box.biggest;
+        // podczas wpisywania adresu strony zachowują rozmiar sprzed klawiatury (klawiatura i podpowiedzi je tylko zasłaniają):
+        // zmiana rozmiaru zatrzymywała odtwarzacz YouTube w drugiej stronie podziału i przestawiała przewinięte strony
+        // (także chwilę po wpisaniu – aż klawiatura się schowa, bo strona rosłaby razem z jej animacją)
+        // (tylko pole adresu Luny – przy polu na stronie strona musi się zmniejszyć, żeby pole było widać nad klawiaturą)
+        final kb = MediaQuery.viewInsetsOf(ctx).bottom > 0;
+        if (!kb && !_editing) _afterEdit = false;
+        // w podziale druga (nieaktywna) strona nie zmienia rozmiaru także przy polu na aktywnej stronie – film w niej gra dalej
+        final frozen = pip || _editing || (_afterEdit && kb) || (_split && kb && t.id != s.currentId);
+        if (!frozen) _pageSize[t.id] = box.biggest;
+        final size = frozen ? (_pageSize[t.id] ?? box.biggest) : box.biggest;
         var m = Matrix4.identity();
         if (pip) {
           final r = _pipRect ?? Rect.fromLTWH(0, 0, size.width, size.width * 9 / 16);
@@ -1232,8 +1276,9 @@ f();document.addEventListener('DOMContentLoaded',f);})();''');
                     title: Text(e.title.isEmpty ? e.url : e.title, maxLines: 1, overflow: TextOverflow.ellipsis),
                     subtitle: Text(hostOf(e.url), style: const TextStyle(color: C.muted)),
                     onTap: () {
+                      final target = s.byId(_editId ?? '') ?? s.current;
                       _stopEditing();
-                      _open(e.url);
+                      _openIn(target, e.url);
                     },
                   ),
               ]),
@@ -1253,7 +1298,7 @@ f();document.addEventListener('DOMContentLoaded',f);})();''');
               onSubmitted: _go,
               style: const TextStyle(fontSize: 15),
               decoration: InputDecoration(
-                hintText: 'Szukaj lub wpisz adres',
+                hintText: _split ? 'Szukaj lub wpisz adres · $_editWhere' : 'Szukaj lub wpisz adres',
                 isDense: true,
                 filled: true,
                 fillColor: C.field,
