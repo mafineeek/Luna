@@ -94,10 +94,20 @@ class UpdatesScreen extends StatelessWidget {
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Pobieraj nowe wersje samodzielnie'),
-                    subtitle: const Text('Zaraz po otwarciu Luna sprawdza wydania i pobiera nową wersję w tle – instalację zawsze potwierdzasz ty.',
-                        style: _muted),
+                    subtitle: const Text('Zaraz po otwarciu Luna sprawdza wydania i pobiera nową wersję w tle.', style: _muted),
                     value: u.auto,
                     onChanged: u.setAuto,
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Instaluj samodzielnie'),
+                    subtitle: Text(
+                        u.canQuiet
+                            ? 'Pobrana wersja instaluje się sama, gdy wyjdziesz z Luny – karty wracają po ponownym otwarciu. Wyłączone: instalację potwierdzasz ty.'
+                            : 'Wymaga Androida 12 lub nowszego i zgody na instalowanie aplikacji z Luny (włączenie przełącznika otworzy to ustawienie). Bez niej instalację potwierdzasz ty.',
+                        style: _muted),
+                    value: u.quiet && u.canQuiet,
+                    onChanged: u.auto ? u.setQuiet : null,
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,

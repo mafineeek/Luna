@@ -2,6 +2,8 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- aktualizacje Luny: systemowe okno instalacji pobranego Luna-Android.apk -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <!-- Android 12+: Luna instaluje własne aktualizacje bez okna potwierdzenia (gdy wyjdziesz z Luny) -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION"/>
     <!-- aktualizacje w tle tylko przez Wi-Fi (sprawdzenie rodzaju sieci) -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <!-- połączone urządzenia: ogłoszenia Luny w sieci Wi-Fi (multicast) i skanowanie kodu QR parowania -->
@@ -59,6 +61,8 @@
                 <data android:mimeType="application/*"/>
             </intent-filter>
         </activity>
+        <!-- wynik cichej aktualizacji Luny (PackageInstaller) -->
+        <receiver android:name=".UpdateResultReceiver" android:exported="false"/>
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.aktualizacje"

@@ -71,6 +71,20 @@ class MainActivity : FlutterActivity() {
         }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "luna/update").setMethodCallHandler { call, result ->
             if (call.method == "isWifi") return@setMethodCallHandler result.success(onWifi())
+            if (call.method == "canQuiet") return@setMethodCallHandler result.success(canQuiet())
+            if (call.method == "sdk") return@setMethodCallHandler result.success(Build.VERSION.SDK_INT)
+            if (call.method == "quietResult") return@setMethodCallHandler result.success(UpdateResultReceiver.take(this))
+            if (call.method == "allowInstalls") {
+                startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+                return@setMethodCallHandler result.success(true)
+            }
+            if (call.method == "installQuiet") {
+                return@setMethodCallHandler try {
+                    result.success(installQuiet(File(call.argument<String>("path")!!)))
+                } catch (e: Exception) {
+                    result.error("install", e.message, null)
+                }
+            }
             if (call.method != "install") return@setMethodCallHandler result.notImplemented()
             try {
                 result.success(installApk(File(call.argument<String>("path")!!)))
@@ -291,6 +305,34 @@ class MainActivity : FlutterActivity() {
             setDataAndType(uri, "application/vnd.android.package-archive")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         })
+        return "ok"
+    }
+
+    /** Android 12+: Luna może zaktualizować samą siebie bez okna instalacji (wymaga jednorazowej zgody na instalowanie aplikacji). */
+    private fun canQuiet(): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && packageManager.canRequestPackageInstalls()
+
+    /** Cicha aktualizacja (PackageInstaller, USER_ACTION_NOT_REQUIRED). Po instalacji system zamyka Lunę – wołane, gdy
+     *  użytkownik wyszedł z Luny; karty wracają przy następnym otwarciu. Wynik trafia do UpdateResultReceiver. */
+    private fun installQuiet(apk: File): String {
+        if (!canQuiet()) return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) "permission" else "unsupported"
+        val installer = packageManager.packageInstaller
+        val params = android.content.pm.PackageInstaller.SessionParams(android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
+            setAppPackageName(packageName)
+            setRequireUserAction(android.content.pm.PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+            if (Build.VERSION.SDK_INT >= 34) setPackageSource(android.content.pm.PackageInstaller.PACKAGE_SOURCE_DOWNLOADED_FILE)
+        }
+        val id = installer.createSession(params)
+        installer.openSession(id).use { session ->
+            session.openWrite("Luna.apk", 0, apk.length()).use { out ->
+                apk.inputStream().use { it.copyTo(out) }
+                session.fsync(out)
+            }
+            val intent = Intent(this, UpdateResultReceiver::class.java).setPackage(packageName)
+            val pi = android.app.PendingIntent.getBroadcast(this, id, intent,
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_MUTABLE)
+            session.commit(pi.intentSender)
+        }
         return "ok"
     }
 

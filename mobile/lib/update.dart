@@ -57,6 +57,9 @@ class Updater extends ChangeNotifier {
   File? _file;
   bool auto = true;             // pobieraj nowe wersje samodzielnie
   bool wifiOnly = true;         // …tylko przez Wi-Fi
+  bool quiet = true;            // instaluj samodzielnie po wyjściu z Luny (Android 12+)
+  bool canQuiet = false;        // Android pozwala na cichą instalację (wersja systemu + zgoda na instalowanie)
+  Timer? _quietT;
   SharedPreferences? _p;
   bool _offered = false;        // komunikat „gotowa do instalacji” w tej sesji
 
@@ -65,6 +68,7 @@ class Updater extends ChangeNotifier {
     _p = await SharedPreferences.getInstance();
     auto = _p!.getBool('upd_auto') ?? true;
     wifiOnly = _p!.getBool('upd_wifi') ?? true;
+    quiet = _p!.getBool('upd_quiet') ?? true;
     final t = _p!.getInt('upd_last');
     if (t != null) lastCheck = DateTime.fromMillisecondsSinceEpoch(t);
   }
@@ -74,6 +78,50 @@ class Updater extends ChangeNotifier {
     _p?.setBool('upd_auto', v);
     notifyListeners();
     if (v && state == UpdState.available) _maybeDownload();
+  }
+
+  void setQuiet(bool v) {
+    quiet = v;
+    _p?.setBool('upd_quiet', v);
+    notifyListeners();
+    if (v && !canQuiet) allowInstalls();
+  }
+
+  /// Otwiera ustawienie Androida „Instalowanie nieznanych aplikacji” dla Luny.
+  Future<void> allowInstalls() async {
+    try {
+      await _channel.invokeMethod('allowInstalls');
+    } catch (_) {}
+  }
+
+  Future<void> _refreshQuiet() async {
+    try {
+      canQuiet = await _channel.invokeMethod<bool>('canQuiet') ?? false;
+      if (_sdk == 0) _sdk = await _channel.invokeMethod<int>('sdk') ?? 0;
+    } catch (_) {
+      canQuiet = false;
+    }
+  }
+
+  /// Luna przeszła w tło: gotowa nowa wersja instaluje się sama (bez okna instalacji). Po instalacji Android
+  /// zamyka Lunę, a karty wracają przy następnym otwarciu. Krótka zwłoka – zdąży się zapisać stan stron.
+  void paused() {
+    // test (tylko wersja z --dart-define=LUNA_QUIET_TEST=ścieżka): cicha instalacja wskazanego pliku po wyjściu z Luny
+    const test = String.fromEnvironment('LUNA_QUIET_TEST');
+    if (test.isNotEmpty) {
+      _channel.invokeMethod<String>('installQuiet', {'path': test}).catchError((_) => '');
+      return;
+    }
+    if (!supported || !auto || !quiet || !canQuiet || state != UpdState.ready || _file == null) return;
+    final v = latest?.version ?? '';
+    if (v.isNotEmpty && _p?.getString('upd_quiet_failed') == v) return;   // ta wersja wymagała potwierdzenia
+    _quietT?.cancel();
+    _quietT = Timer(const Duration(milliseconds: 1500), () async {
+      try {
+        await _p?.setString('upd_quiet_tried', v);
+        await _channel.invokeMethod<String>('installQuiet', {'path': _file!.path});
+      } catch (_) {}
+    });
   }
 
   void setWifiOnly(bool v) {
@@ -88,13 +136,18 @@ class Updater extends ChangeNotifier {
     if (!supported) return;
     Future.delayed(const Duration(seconds: 2), () async {
       await _load();
+      await _refreshQuiet();
+      await _afterQuiet();
       await _cleanup();
       await check();
     });
   }
 
   void resumed() {
-    if (!supported || state == UpdState.checking || state == UpdState.downloading) return;
+    _quietT?.cancel();
+    if (!supported) return;
+    _afterQuiet();
+    if (state == UpdState.checking || state == UpdState.downloading) return;
     if (state == UpdState.ready) {
       _offerInstall();
       return;
@@ -279,11 +332,38 @@ class Updater extends ChangeNotifier {
     }
   }
 
+  /// Wynik cichej instalacji z poprzedniego wyjścia z Luny: gdy Android jednak chciał potwierdzenia albo się nie udało,
+  /// ta wersja wraca do zwykłego „Zainstaluj” (i nie jest instalowana po cichu ponownie).
+  Future<void> _afterQuiet() async {
+    await _refreshQuiet();
+    notifyListeners();   // np. po powrocie z ustawienia „Instalowanie nieznanych aplikacji”
+    String? r;
+    try {
+      r = await _channel.invokeMethod<String>('quietResult');
+    } catch (_) {}
+    if (r == null || r == 'ok') return;
+    final v = _p?.getString('upd_quiet_tried') ?? '';
+    if (v.isNotEmpty) await _p?.setString('upd_quiet_failed', v);
+    if (state == UpdState.ready) _offerInstall(force: true);
+  }
+
   void _offerInstall({bool force = false}) {
     if (_offered && !force) return;
     _offered = true;
-    _say('Luna ${latest?.version ?? ''} jest gotowa do instalacji', action: SnackBarAction(textColor: C.cream, label: 'Zainstaluj', onPressed: install), long: true);
+    final v = latest?.version ?? '';
+    final failed = _p?.getString('upd_quiet_failed') == v;
+    if (auto && quiet && canQuiet && !failed) {
+      _say('Luna $v zainstaluje się sama, gdy z niej wyjdziesz – karty zostaną',
+          action: SnackBarAction(textColor: C.cream, label: 'Teraz', onPressed: install), long: true);
+    } else if (auto && quiet && !canQuiet && Platform.isAndroid && _sdk >= 31) {
+      _say('Luna $v jest gotowa. Zezwól na instalowanie, a nowe wersje będą instalować się same',
+          action: SnackBarAction(textColor: C.cream, label: 'Zezwól', onPressed: allowInstalls), long: true);
+    } else {
+      _say('Luna $v jest gotowa do instalacji', action: SnackBarAction(textColor: C.cream, label: 'Zainstaluj', onPressed: install), long: true);
+    }
   }
+
+  int _sdk = 0;   // wersja API Androida (z luna/update), 0 – nieznana
 
   /// Otwiera systemowe okno instalacji (po pobraniu – od razu; inaczej najpierw pobiera).
   Future<void> install() async {

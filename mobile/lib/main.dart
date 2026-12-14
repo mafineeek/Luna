@@ -78,6 +78,8 @@ class _LunaAppState extends State<LunaApp> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       widget.s.markActive();
       Updater.instance.resumed();   // nowa wersja: ponowne sprawdzenie albo propozycja instalacji
+    } else if (state == AppLifecycleState.paused) {
+      Updater.instance.paused();    // pobrana nowa wersja instaluje się sama, gdy wyjdziesz z Luny (Android 12+)
     }
   }
 

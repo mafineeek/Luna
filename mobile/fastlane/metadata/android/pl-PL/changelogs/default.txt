@@ -1,8 +1,3 @@
-• Menu linku i obrazu po przytrzymaniu
-• Ikony stron w kartach, historii i na ekranie głównym
-• Szukanie na stronie, Udostępnij, Wersja na PC
-• Strony błędu Luny i odzyskiwanie po awarii strony
-• Pobieranie plików z listą „Pobrane”
-• Strony wracają po ponownym otwarciu Luny
-• Filmy w okienku i YouTube w tle
-• Prywatne karty: ukryte w ostatnich aplikacjach, blokada odciskiem palca
+• Aktualizacje instalują się same po wyjściu z Luny (Android 12+)
+• Dwie strony naraz: wyszukiwanie trafia do strony, w której piszesz
+• Film w drugiej stronie gra dalej podczas pisania w pierwszej

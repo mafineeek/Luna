@@ -1,8 +1,3 @@
-• Long-press menu for links and images
-• Site icons in tabs, history and on the home screen
-• Find in page, Share, Desktop site
-• Luna error pages and recovery when a page crashes
-• Downloads with a Downloads list
-• Pages come back after reopening Luna
-• Picture-in-picture videos and YouTube in the background
-• Private tabs: hidden in recent apps, fingerprint lock
+• Updates install themselves when you leave Luna (Android 12+)
+• Two pages at once: search goes to the page you're typing in
+• A video in the other page keeps playing while you type

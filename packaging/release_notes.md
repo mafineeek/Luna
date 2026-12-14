@@ -1,3 +1,11 @@
+## Co nowego w 1.0.19
+
+**Telefon i tablet:**
+
+- **Aktualizacje instalują się same** – na Androidzie 12 i nowszym pobrana nowa wersja instaluje się, gdy wyjdziesz z Luny, bez żadnego okna; karty wracają po ponownym otwarciu. Wymaga jednorazowej zgody na instalowanie aplikacji z Luny (Luna o nią poprosi). Wyłączysz to w Menu → Aktualizacje → „Instaluj samodzielnie”. Aktualizację do 1.0.19 trzeba jeszcze zatwierdzić jak dotąd – kolejne wersje przyjdą już same.
+- **Dwie strony naraz: wyszukiwanie trafia tam, gdzie piszesz** – szukanie z ekranu nowej karty w podziale otwierało wynik w drugiej stronie (np. zamiast grającego YouTube). Pole adresu pokazuje, której strony dotyczy („· dolna strona”).
+- **Film w drugiej stronie gra dalej** – wpisywanie adresu albo tekstu w jednej stronie nie zatrzymuje już filmu ani muzyki w drugiej.
+
 ## Co nowego w 1.0.18
 
 **Telefon i tablet** – to, czego oczekuje się od dobrej przeglądarki:
