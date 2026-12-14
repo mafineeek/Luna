@@ -36,6 +36,8 @@
   .brand img { width:28px; height:28px; border-radius:7px; }
   nav .links { display:flex; gap:20px; margin-left:auto; font-size:14px; }
   nav .links a { color:var(--muted); } nav .links a:hover { color:var(--hi); }
+  nav .links a { white-space:nowrap; }
+  @media (max-width: 1100px) { nav .links { gap:16px; } nav .links a.opt { display:none; } }
 
   /* buttons */
   .btn { display:inline-flex; align-items:center; gap:8px; padding:11px 20px; border-radius:12px; font-weight:600; font-size:15px;
@@ -116,6 +118,15 @@
   .phase h3 { margin:6px 0 10px; color:var(--hi); }
   .phase ul { margin:0; padding-left:18px; color:#a9a9a9; font-size:15px; } .phase li { margin:4px 0; }
   .phase.now { border-color:#3a3a3a; }
+  .news { display:grid; gap:14px; }
+  .upd { display:grid; grid-template-columns:170px 1fr; gap:18px; border:1px solid var(--line); border-radius:16px; padding:20px; background:var(--card); }
+  .upd.new { border-color:#3a3a3a; }
+  .upd .when { color:var(--muted); font-size:14px; line-height:1.5; }
+  .upd .when b { display:block; color:var(--hi); font-size:15px; font-weight:600; }
+  .upd h3 { margin:0 0 6px; color:var(--hi); font-size:18px; }
+  .upd p { margin:0 0 8px; color:#a9a9a9; font-size:15px; }
+  .upd ul { margin:0; padding-left:18px; color:#a9a9a9; font-size:15px; } .upd li { margin:4px 0; }
+  @media (max-width:640px) { .upd { grid-template-columns:1fr; gap:6px; } }
   .flow { display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; margin-top:26px; color:var(--hi); }
   .flow span.box { border:1px solid var(--line2); border-radius:12px; padding:10px 16px; background:#121212; }
   .flow span.arr { color:var(--muted); }
@@ -149,8 +160,8 @@
   <div class="wrap">
     <a class="brand" href="#"><img src="../img/logo.png" alt="">Luna</a>
     <div class="links">
-      <a href="#film">Film</a><a href="#poradnik">Guide</a><a href="#funkcje">Features</a><a href="#telefon">Phone</a><a href="#polaczenie">Devices</a><a href="#zastosowania">Use cases</a>
-      <a href="#uruchom">Download</a><a href="#plan">Roadmap</a><a href="#faq">FAQ</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="../" lang="pl" title="Polski">PL</a>
+      <a class="opt" href="#film">Film</a><a href="#poradnik">Guide</a><a href="#funkcje">Features</a><a href="#telefon">Phone</a><a href="#polaczenie">Devices</a><a class="opt" href="#zastosowania">Use cases</a>
+      <a href="#uruchom">Download</a><a href="#nowosci">What's new</a><a href="#plan">Roadmap</a><a href="#faq">FAQ</a><a class="opt" href="privacy.html">Privacy</a><a class="opt" href="terms.html">Terms</a><a href="../" lang="pl" title="Polski">PL</a>
     </div>
   </div>
 </nav>
@@ -338,6 +349,28 @@ cd Luna
 python -m pip install -r requirements.txt
 python luna.py<button class="copy">Copy</button></div>
       <p>A Luna cloned with git updates in one click (Settings → Updates).</p></details>
+  </div>
+</section>
+
+<section id="nowosci">
+  <div class="wrap">
+    <!-- Nowości: tylko większe zmiany, widoczne dla użytkownika; drobne poprawki zostają w opisach wydań na GitHubie -->
+    <h2>What's new</h2>
+    <p class="sub">The most important changes in each version of Luna. The full description of every version is in the <a href="https://github.com/z4k0lzakol/Luna/releases">releases on GitHub</a> (in Polish).</p>
+    <div class="news">
+      <div class="upd new"><div class="when"><b>Luna 1.0.18</b>4 December 2026</div><div><h3>The phone becomes a full browser</h3><p>Luna for Android got what you expect from a good browser, and the desktop version became more resilient.</p><ul>
+<li>a long-press menu for links and images, find in page, desktop site and downloads with a Downloads list,</li><li>pages come back after reopening – with back history and scroll position,</li><li>picture-in-picture videos and YouTube playing in the background,</li><li>private tabs hidden in recent apps and locked with your fingerprint,</li><li>on the desktop: clear error pages, tab recovery after a crash and download progress on the Windows taskbar.</li></ul></div></div>
+      <div class="upd"><div class="when"><b>Luna 1.0.16–1.0.17</b>28 November 2026</div><div><h3>Phone and tablet: updates and more tabs</h3><ul>
+<li>Luna on the phone checks for and downloads new versions by itself,</li><li>page previews in the tab list and sleeping idle tabs to save memory,</li><li>on tablets and in landscape, pages use the full width, and two pages side by side no longer jump while scrolling.</li></ul></div></div>
+      <div class="upd"><div class="when"><b>Luna 1.0.14</b>27 November 2026</div><div><h3>Connected devices</h3><p>Your computer and phone running Luna connect directly over your home Wi-Fi – no cloud, no accounts and no Luna servers.</p><ul>
+<li>pairing with a QR code,</li><li>open a page on the other device in one click; files are sent without loss of quality,</li><li>shared bookmarks and tiles, one clipboard and the phone as a remote for videos on the computer,</li><li>the connection is encrypted and off by default.</li></ul></div></div>
+      <div class="upd"><div class="when"><b>Luna 1.0.10–1.0.13</b>26–27 November 2026</div><div><h3>Luna for Android</h3><p>The first version of Luna for phones (preview): the same look, tabs and spaces, ad blocking, the AI assistant and messengers.</p><ul>
+<li>self-updating on macOS and Linux – the new version installs when you close Luna, after a checksum check,</li><li>logos for messengers and AI services instead of plain letters.</li></ul></div></div>
+      <div class="upd"><div class="when"><b>Luna 1.0.5–1.0.7</b>22 November 2026</div><div><h3>A new look and a guided tour</h3><ul>
+<li>a new, calm look with smooth animations and sounds,</li><li>a guided tour of Luna on first launch,</li><li>focus mode, read-later tabs, page notes and history with thumbnails,</li><li>a weekly privacy report and Luna as your default browser,</li><li>every feature can be turned on or off in the settings.</li></ul></div></div>
+      <div class="upd"><div class="when"><b>Luna 1.0</b>14 November 2026</div><div><h3>First release</h3><p>Luna launches on Windows, Linux and macOS – with ad blocking, split screen, profiles, the AI assistant and messengers.</p><ul>
+<li>faster pages with HTTP/3 and animations in step with 120/144 Hz monitors,</li><li>YouTube videos start faster and without a click.</li></ul></div></div>
+    </div>
   </div>
 </section>
 
