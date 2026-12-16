@@ -232,7 +232,7 @@ Plans for upcoming versions:
 
 - [x] **Installer** for Windows, AppImage for Linux and a .dmg image for macOS – no Python needed.
 - [x] **Releases on GitHub** – every version with instructions and downloadable files; Luna detects new releases by itself.
-- [ ] **Luna in the Microsoft Store** as “Luna Web Browser” – a version signed by Microsoft that Smart App Control doesn't block; GitHub sends the updates by itself ([`packaging/msix/SKLEP.md`](packaging/msix/SKLEP.md), in Polish). Submitted, awaiting certification.
+- [x] **[Luna in the Microsoft Store](https://apps.microsoft.com/detail/9N8CKGTBW088)** as “Luna Web Browser” – a version signed by Microsoft that Smart App Control doesn't block; GitHub sends the updates by itself ([`packaging/msix/SKLEP.md`](packaging/msix/SKLEP.md), in Polish). Available since December 2026.
 - [ ] **Digital signature for the files on GitHub** – Windows and macOS will no longer show warnings on first launch.
 - [x] **Luna for Android** (preview, [`mobile/`](mobile/)) – home screen with widgets, tabs and spaces, menu sheet, AI assistant and messengers, two pages on screen, search suggestions, landscape layout and ad blocking.
 - [ ] **Luna on F-Droid and Google Play** – descriptions, icon and screenshots are ready ([`mobile/SKLEPY.md`](mobile/SKLEPY.md), in Polish); submission is left.
@@ -259,7 +259,7 @@ Installation goes like this: **download → install → the tour brings over you
 
 The code signing policy for Luna's Windows releases.
 
-> **Status:** the files on GitHub are not digitally signed yet. The Microsoft Store version – signed by Microsoft – is submitted and awaiting certification. Signing the files on GitHub is planned; the rules below will apply from the first signed release.
+> **Status:** the files on GitHub are not digitally signed yet. The [Microsoft Store version](https://apps.microsoft.com/detail/9N8CKGTBW088) is signed by Microsoft. Signing the files on GitHub is planned; the rules below will apply from the first signed release.
 
 - **What gets signed:** only files built automatically by GitHub Actions from the source code of this repository (`.github/workflows/release.yml`): `Luna.exe` and the `Luna-Windows-Setup.exe` installer. Libraries from other projects (e.g. Qt, PyQt6, Python) are included unmodified.
 - **Committers and reviewers:** Kasper Stęclik ([z4k0lzakol](https://github.com/z4k0lzakol)) – Luna is a one-person project; contributions from others (pull requests) are reviewed before being merged.

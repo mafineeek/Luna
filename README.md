@@ -232,7 +232,7 @@ Plany na kolejne wersje:
 
 - [x] **Instalator** dla Windows, AppImage dla Linuksa i obraz .dmg dla macOS – bez instalowania Pythona.
 - [x] **Wydania na GitHubie** – każda wersja z instrukcją i plikami do pobrania; Luna sama wykrywa nowe wydania.
-- [ ] **Luna w Sklepie Microsoft** jako „Luna Web Browser” – wersja podpisana przez Microsoft, której nie blokuje Inteligentna kontrola aplikacji; aktualizacje wysyła sam GitHub ([`packaging/msix/SKLEP.md`](packaging/msix/SKLEP.md)). Zgłoszona, czeka na certyfikację.
+- [x] **[Luna w Sklepie Microsoft](https://apps.microsoft.com/detail/9N8CKGTBW088)** jako „Luna Web Browser” – wersja podpisana przez Microsoft, której nie blokuje Inteligentna kontrola aplikacji; aktualizacje wysyła sam GitHub ([`packaging/msix/SKLEP.md`](packaging/msix/SKLEP.md)). Dostępna od grudnia 2026.
 - [ ] **Podpis cyfrowy plików z GitHuba** – Windows i macOS nie pokażą już ostrzeżeń przy pierwszym uruchomieniu.
 - [x] **Luna na Androida** (wersja testowa, [`mobile/`](mobile/)) – ekran główny z widgetami, karty i przestrzenie, menu w arkuszu, asystent AI i komunikatory, dwie strony na ekranie, podpowiedzi wyszukiwania, układ poziomy i blokada reklam.
 - [ ] **Luna w F-Droid i Google Play** – opisy, ikona i zrzuty ekranu są gotowe ([`mobile/SKLEPY.md`](mobile/SKLEPY.md)); zostało zgłoszenie.
@@ -259,7 +259,7 @@ Instalacja wygląda tak: **pobierz → zainstaluj → przewodnik przenosi Twoje 
 
 Zasady podpisywania kodu (code signing policy) wydań Luny dla Windows.
 
-> **Stan:** pliki z GitHuba nie są jeszcze podpisane cyfrowo. Wersja w Sklepie Microsoft – podpisana przez Microsoft – jest zgłoszona i czeka na certyfikację. Podpis plików z GitHuba jest planowany; poniższe zasady będą obowiązywać od pierwszego podpisanego wydania.
+> **Stan:** pliki z GitHuba nie są jeszcze podpisane cyfrowo. Wersja w [Sklepie Microsoft](https://apps.microsoft.com/detail/9N8CKGTBW088) jest podpisana przez Microsoft. Podpis plików z GitHuba jest planowany; poniższe zasady będą obowiązywać od pierwszego podpisanego wydania.
 
 - **Co jest podpisywane:** tylko pliki zbudowane automatycznie z kodu źródłowego tego repozytorium przez GitHub Actions (`.github/workflows/release.yml`): `Luna.exe` i instalator `Luna-Windows-Setup.exe`. Biblioteki innych projektów (np. Qt, PyQt6, Python) są dołączane bez zmian.
 - **Committers and reviewers:** Kasper Stęclik ([z4k0lzakol](https://github.com/z4k0lzakol)) – Luna to projekt jednoosobowy; zmiany od innych osób (pull requesty) są przeglądane przed włączeniem.

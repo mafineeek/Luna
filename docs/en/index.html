@@ -330,7 +330,7 @@
       <a href="https://github.com/z4k0lzakol/Luna/releases/latest">latest release</a> page.</p>
     <div class="grid">
       <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="13" y="13" width="8" height="7" rx="1"/></svg></div>
-        <h3>Windows 10 / 11</h3><p>Download <a href="https://github.com/z4k0lzakol/Luna/releases/latest/download/Luna-Windows-Setup.exe"><code>Luna-Windows-Setup.exe</code></a> and run it – no administrator rights needed. Once installed, Luna updates itself, so you only download it once. There's also a portable version to unzip: <code>Luna-Windows.zip</code>.</p><p><b>Without the SmartScreen warning</b> – one command in PowerShell (downloads the latest installer, checks its SHA-256 and installs it):</p><div class="cmd">irm https://raw.githubusercontent.com/z4k0lzakol/Luna/main/packaging/install-windows.ps1 | iex<button class="copy">Copy</button></div><p style="color:#8f8f8f;font-size:14px">Soon also via winget: <code>winget install luna</code> (the submission is awaiting Microsoft's approval).</p></div>
+        <h3>Windows 10 / 11</h3><p>Download <a href="https://github.com/z4k0lzakol/Luna/releases/latest/download/Luna-Windows-Setup.exe"><code>Luna-Windows-Setup.exe</code></a> and run it – no administrator rights needed. Once installed, Luna updates itself, so you only download it once. There's also a portable version to unzip: <code>Luna-Windows.zip</code>.</p><p><b>Without the SmartScreen warning</b> – one command in PowerShell (downloads the latest installer, checks its SHA-256 and installs it):</p><div class="cmd">irm https://raw.githubusercontent.com/z4k0lzakol/Luna/main/packaging/install-windows.ps1 | iex<button class="copy">Copy</button></div><p><b>From the Microsoft Store</b> – <a href="https://apps.microsoft.com/detail/9N8CKGTBW088">Luna Web Browser</a>, signed by Microsoft and updated by the Store.</p><p style="color:#8f8f8f;font-size:14px">Soon also via winget: <code>winget install luna</code> (the submission is awaiting Microsoft's approval).</p></div>
       <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3c-2.5 0-4 2.2-4 5 0 1.6.5 2.6.5 3.6S6 15 6 17.5 8.5 21 12 21s6-1 6-3.5-2.5-4.9-2.5-5.9S16 9.6 16 8c0-2.8-1.5-5-4-5z"/></svg></div>
         <h3>Linux</h3><p>Download <code>Luna-Linux-x86_64.AppImage</code>, make it executable (<code>chmod +x</code>) and double-click to run.</p></div>
       <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M15 4c-1.2.1-2.5.9-3 2 1.3 0 2.6-.8 3-2zM12 8c-1.5 0-2.3-.8-3.7-.8C6.4 7.2 5 8.8 5 11.5 5 15.3 7.6 20 9.6 20c1 0 1.4-.6 2.5-.6s1.4.6 2.5.6c1.4 0 3-2.3 3.6-4.2-1.6-.7-2.4-2.1-2.4-3.6 0-1.4.8-2.6 1.9-3.3-.8-1-1.9-1.6-3.1-1.6-1.4 0-2 .7-2.1.7z"/></svg></div>
@@ -338,7 +338,7 @@
       <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18.5h4"/></svg></div>
         <h3>Android (preview)</h3><p>On your phone, download <a href="https://github.com/z4k0lzakol/Luna/releases/latest/download/Luna-Android.apk"><code>Luna-Android.apk</code></a> and open it – Android will ask you to allow installing from outside the Play Store. An iPhone version will follow (it requires an Apple signature).</p></div>
     </div>
-    <p class="note"><b>Smart App Control (Windows 11):</b> if you have it turned on, Windows will block the released Luna for now – it doesn't allow new programs without a digital signature to run. The fix will be <b>Luna Web Browser from the Microsoft Store</b> – a version signed by Microsoft and updated by the Store; it is in certification now and will appear in the Store once that's done. Until then, run Luna from source (see below). Without a signature, Windows may show “Windows protected your PC” on first launch
+    <p class="note"><b>Smart App Control (Windows 11):</b> if you have it turned on, Windows will block the released Luna for now – it doesn't allow new programs without a digital signature to run. In that case install <a href="https://apps.microsoft.com/detail/9N8CKGTBW088"><b>Luna Web Browser from the Microsoft Store</b></a> – a version signed by Microsoft and updated by the Store, which Windows doesn't block. Without a signature, Windows may show “Windows protected your PC” on first launch
       (click <b>More info → Run anyway</b>), and macOS may say “Luna” Not Opened (the workaround is in the macOS card above). The first launch opens a tour
       that shows you where everything is and brings over your bookmarks, history and passwords (on Windows; on macOS and Linux you can load bookmarks from an HTML file). Luna downloads and installs new versions by itself
       (on Windows, macOS and Linux – after verifying the checksum, when you close it; you can turn this off in Settings → Updates).</p>
@@ -358,7 +358,9 @@ python luna.py<button class="copy">Copy</button></div>
     <h2>What's new</h2>
     <p class="sub">The most important changes in each version of Luna. The full description of every version is in the <a href="https://github.com/z4k0lzakol/Luna/releases">releases on GitHub</a> (in Polish).</p>
     <div class="news">
-      <div class="upd new"><div class="when"><b>Luna 1.0.18</b>4 December 2026</div><div><h3>The phone becomes a full browser</h3><p>Luna for Android got what you expect from a good browser, and the desktop version became more resilient.</p><ul>
+      <div class="upd new"><div class="when"><b>Luna 1.0.19</b>14 December 2026</div><div><h3>Phone updates install themselves</h3><p>Luna for Android downloads and installs new versions on its own, and two pages at once work the way they should.</p><ul>
+<li>a new version installs after you leave Luna, with no dialog (Android 12 and newer, turn it off in Menu → Updates),</li><li>with two pages on screen, search goes to the page you are typing in,</li><li>a video or music in one page keeps playing while you type in the other.</li></ul></div></div>
+      <div class="upd"><div class="when"><b>Luna 1.0.18</b>4 December 2026</div><div><h3>The phone becomes a full browser</h3><p>Luna for Android got what you expect from a good browser, and the desktop version became more resilient.</p><ul>
 <li>a long-press menu for links and images, find in page, desktop site and downloads with a Downloads list,</li><li>pages come back after reopening – with back history and scroll position,</li><li>picture-in-picture videos and YouTube playing in the background,</li><li>private tabs hidden in recent apps and locked with your fingerprint,</li><li>on the desktop: clear error pages, tab recovery after a crash and download progress on the Windows taskbar.</li></ul></div></div>
       <div class="upd"><div class="when"><b>Luna 1.0.16–1.0.17</b>28 November 2026</div><div><h3>Phone and tablet: updates and more tabs</h3><ul>
 <li>Luna on the phone checks for and downloads new versions by itself,</li><li>page previews in the tab list and sleeping idle tabs to save memory,</li><li>on tablets and in landscape, pages use the full width, and two pages side by side no longer jump while scrolling.</li></ul></div></div>
@@ -384,7 +386,7 @@ python luna.py<button class="copy">Copy</button></div>
         <li>ad blocking, passwords, 2FA,</li><li>a new look, sounds and auto-update,</li>
         <li>Luna for Android (preview),</li><li>connected devices: QR pairing, pages and files between phone and computer.</li></ul></div>
       <div class="phase"><span class="tag">Soon</span><h3>Signing and comfort</h3><ul>
-        <li>Luna in the Microsoft Store – signed by Microsoft (in certification),</li>
+        <li><a href="https://apps.microsoft.com/detail/9N8CKGTBW088">Luna in the Microsoft Store</a> – signed by Microsoft (available now),</li>
         <li>a digital signature for the files on GitHub (no more install warnings),</li>
         <li>a light theme and accent color.</li></ul></div>
       <div class="phase"><span class="tag">Later</span><h3>iPhone and Google Play</h3><ul>
@@ -445,7 +447,7 @@ python luna.py<button class="copy">Copy</button></div>
     <h2>Code signing policy</h2>
     <p class="sub">The code signing policy for Luna's Windows releases.</p>
     <div class="card" style="max-width:860px">
-      <p><b style="color:#f0b232">Status:</b> the files on GitHub are not digitally signed yet. The Microsoft Store version – signed by Microsoft – is submitted and awaiting certification. Signing the files on GitHub is planned; the rules below will apply from the first signed release.</p>
+      <p><b style="color:#f0b232">Status:</b> the files on GitHub are not digitally signed yet. The <a href="https://apps.microsoft.com/detail/9N8CKGTBW088">Microsoft Store version</a> is signed by Microsoft. Signing the files on GitHub is planned; the rules below will apply from the first signed release.</p>
       <ul style="color:#a9a9a9; font-size:15px; line-height:1.7; padding-left:20px">
         <li><b>What gets signed:</b> only files built automatically by GitHub Actions from the source code of the
           <a href="https://github.com/z4k0lzakol/Luna">Luna repository</a> – <code>Luna.exe</code> and the
