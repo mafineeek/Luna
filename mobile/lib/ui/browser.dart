@@ -194,6 +194,10 @@ class _BrowserScreenState extends State<BrowserScreen> with WidgetsBindingObserv
         applicationNameForUserAgent: Platform.isIOS ? 'Version/18.0 Safari/604.1' : null,
         incognito: t.private,
         useShouldOverrideUrlLoading: true,
+        // zwykłe adresy przechodzą natywnie: wtyczka przy przechwyceniu przerywa nawigację i ładuje adres od nowa,
+        // co gubi formularze POST (logowanie wracało na tę samą stronę), Referer i przekierowania; Luna przechwytuje
+        // tylko inne schematy (mailto:, tel:, intent:…), które otwiera w aplikacjach
+        regexToAllowSyncUrlLoading: r'^(https?|about|data|blob|javascript|file):.*',
         useShouldInterceptRequest: Platform.isAndroid && !const bool.fromEnvironment('LUNA_NOINTERCEPT'),
         contentBlockers: Platform.isIOS && s.adblock && !s.allowedHere(t.host) ? AdBlock.instance.iosRules() : [],
         supportMultipleWindows: true,
