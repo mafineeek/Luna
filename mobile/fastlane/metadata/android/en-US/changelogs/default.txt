@@ -1,3 +1,2 @@
-• Updates install themselves when you leave Luna (Android 12+)
-• Two pages at once: search goes to the page you're typing in
-• A video in the other page keeps playing while you type
+• Sign-ins and forms on websites work like in Chrome
+• E-mail, phone and app store links still open in their apps

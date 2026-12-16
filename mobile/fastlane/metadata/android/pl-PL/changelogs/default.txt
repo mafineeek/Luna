@@ -1,3 +1,2 @@
-• Aktualizacje instalują się same po wyjściu z Luny (Android 12+)
-• Dwie strony naraz: wyszukiwanie trafia do strony, w której piszesz
-• Film w drugiej stronie gra dalej podczas pisania w pierwszej
+• Logowanie i formularze na stronach działają jak w Chrome (np. Librus Synergia)
+• Linki e-mail, telefon i sklepu dalej otwierają się w aplikacjach

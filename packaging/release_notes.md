@@ -1,3 +1,11 @@
+## Co nowego w 1.0.20
+
+**Telefon i tablet:**
+
+- **Logowanie na stronach działa jak w Chrome** – na niektórych portalach (np. dziennik Librus Synergia) przycisk „Zaloguj się” wracał na tę samą stronę albo na stronę główną. Przyczyną było to, jak Luna przechwytywała przejścia między stronami: przerywała je i ładowała adres od nowa, przez co ginęły wysyłane formularze i przekierowania. Zwykłe strony otwierają się teraz bez przechwytywania, a w aplikacjach otwierają się tylko linki typu e-mail, telefon czy sklep z aplikacjami.
+
+**Sklep Microsoft:** Luna Web Browser jest dostępna w Sklepie Microsoft – podpisana przez Microsoft, więc nie blokuje jej Inteligentna kontrola aplikacji w Windows 11.
+
 ## Co nowego w 1.0.19
 
 **Telefon i tablet:**
