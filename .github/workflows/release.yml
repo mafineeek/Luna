@@ -385,6 +385,9 @@ jobs:
         run: |
           if (-not $env:WINGET_TOKEN) { Write-Host "::notice::Zgłoszenie do winget wyłączone – brak sekretu WINGET_TOKEN (packaging/winget/WINGET.md)."; exit 0 }
           $v = $env:GITHUB_REF_NAME.TrimStart('v')
+          # dopóki pierwsze zgłoszenie (Luna.Luna) czeka na moderatora, pakietu nie ma w winget-pkgs – wtedy tylko informacja
+          try { Invoke-RestMethod -Headers @{ Authorization = "Bearer $env:WINGET_TOKEN" } https://api.github.com/repos/microsoft/winget-pkgs/contents/manifests/l/Luna/Luna | Out-Null }
+          catch { Write-Host "::notice::Luny nie ma jeszcze w winget (pierwsze zgłoszenie czeka na akceptację) – wersja $v zostanie zgłoszona po jej przyjęciu."; exit 0 }
           Invoke-WebRequest -UseBasicParsing https://aka.ms/wingetcreate/latest -OutFile wingetcreate.exe
           .\wingetcreate.exe update Luna.Luna --version $v `
             --urls "https://github.com/z4k0lzakol/Luna/releases/download/$env:GITHUB_REF_NAME/Luna-Windows-Setup.exe" `
