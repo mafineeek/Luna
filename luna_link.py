@@ -279,7 +279,9 @@ class Link:
                 continue
         if srv is None:
             raise LinkError("nie udało się otworzyć portu")
-        srv.socket = self._server_ctx().wrap_socket(srv.socket, server_side=True)
+        # uzgadnianie TLS w wątku żądania (z jego limitem czasu), nie w pętli accept – jedno zawieszone połączenie
+        # nie może zablokować całego serwera
+        srv.socket = self._server_ctx().wrap_socket(srv.socket, server_side=True, do_handshake_on_connect=False)
         self.httpd = srv; self.port = srv.server_address[1]
         t = threading.Thread(target=srv.serve_forever, daemon=True, name="luna-link-http"); t.start(); self._threads.append(t)
         if self.discovery:
@@ -337,7 +339,7 @@ class Link:
     def _announce_loop(self):
         while not self._stop.is_set():
             self.announce()
-            gone = [k for k, v in self.nearby.items() if time.time() - v["seen"] > NEARBY_TTL]
+            gone = [k for k, v in list(self.nearby.items()) if time.time() - v["seen"] > NEARBY_TTL]   # kopia: _listen dopisuje w tle
             for k in gone:
                 self.nearby.pop(k, None)
             if gone:
@@ -356,9 +358,13 @@ class Link:
                 d = json.loads(data.decode("utf-8"))
             except ValueError:
                 continue
-            if not isinstance(d, dict) or d.get("luna") != 1 or d.get("id") in (None, self.id):
+            if not isinstance(d, dict) or d.get("luna") != 1 or not isinstance(d.get("id"), str) or d["id"] == self.id:
                 continue
-            self.saw(d["id"], d.get("name", "?"), d.get("type", "desktop"), d.get("fp", ""), addr, int(d.get("port") or HTTP_PORT))
+            try:   # jeden zły pakiet w sieci nie może zatrzymać wykrywania urządzeń
+                self.saw(d["id"], d.get("name", "?"), str(d.get("type", "desktop")), str(d.get("fp", "")), addr,
+                         int(d.get("port") or HTTP_PORT))
+            except (TypeError, ValueError):
+                continue
             if not d.get("reply"):
                 self.announce(reply=True)
 
@@ -725,7 +731,7 @@ def _read_json(req):
     if getattr(req, "_json_cache", None) is not None:
         return req._json_cache
     n = int(req.headers.get("Content-Length") or 0)
-    if n > MAX_JSON:
+    if n < 0 or n > MAX_JSON:   # -1 oznaczałoby czytanie bez końca
         raise ValueError("za duże żądanie")
     try:
         d = json.loads(req.rfile.read(n).decode("utf-8") or "{}") if n else {}

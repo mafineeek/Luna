@@ -285,21 +285,24 @@ class Updater extends ChangeNotifier {
     error = '';
     notifyListeners();
     if (!quiet) _say('Pobieranie Luny ${r.version}…');
-    final dir = await _dir();
-    final part = File('${dir.path}/Luna-${r.version}.apk.czesc');
     final c = HttpClient()..connectionTimeout = const Duration(seconds: 20);
+    File? part;
+    IOSink? sink;
     try {
+      final dir = await _dir();
+      part = File('${dir.path}/Luna-${r.version}.apk.czesc');
       final req = await c.getUrl(Uri.parse(r.url));
       req.headers.set('User-Agent', 'Luna-browser');
       final res = await req.close();
       if (res.statusCode != 200) throw HttpException('HTTP ${res.statusCode}');
       final total = res.contentLength > 0 ? res.contentLength : r.size;
       var got = 0;
-      final sink = part.openWrite();
+      sink = part.openWrite();
       final hs = _Hash();
       final hasher = crypto.sha256.startChunkedConversion(hs);
       var lastNote = DateTime.now();
-      await for (final chunk in res) {
+      // bez danych przez minutę (zerwane połączenie) – błąd zamiast wiecznego „Pobieranie…”
+      await for (final chunk in res.timeout(const Duration(seconds: 60))) {
         sink.add(chunk);
         hasher.add(chunk);
         got += chunk.length;
@@ -321,7 +324,10 @@ class Updater extends ChangeNotifier {
       _offerInstall(force: !quiet);
     } catch (e) {
       try {
-        if (await part.exists()) await part.delete();
+        await sink?.close();
+      } catch (_) {}
+      try {
+        if (part != null && await part.exists()) await part.delete();
       } catch (_) {}
       state = UpdState.error;
       error = 'Nie udało się pobrać nowej wersji${e is HttpException ? ' (${e.message})' : ''}. Spróbuj ponownie.';

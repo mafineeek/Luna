@@ -812,7 +812,7 @@ class _BrowserScreenState extends State<BrowserScreen> with WidgetsBindingObserv
               pageUrl: cur.isHome ? '' : cur.url,
               selection: sel.length > 600 ? sel.substring(0, 600) : sel,
               userAgent: widget.userAgent,
-              onOpenTab: (u) => s.newTab(url: u),
+              onOpenTab: (u) => s.newTab(url: u, private: s.current.private),   // z prywatnej karty – też prywatnie
             ));
   }
 
@@ -887,7 +887,7 @@ class _BrowserScreenState extends State<BrowserScreen> with WidgetsBindingObserv
       case 'reader':
         _reader();
       case 'translate':
-        s.newTab(url: 'https://translate.google.com/translate?sl=auto&tl=pl&u=${Uri.encodeComponent(cur.url)}');
+        s.newTab(url: 'https://translate.google.com/translate?sl=auto&tl=pl&u=${Uri.encodeComponent(cur.url)}', private: cur.private);
       case 'dark':
         cur.dark = !cur.dark;
         await c?.evaluateJavascript(source: darkScript(cur.dark));

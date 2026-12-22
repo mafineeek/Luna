@@ -2278,6 +2278,7 @@ class Vault(QObject):
         self.mode = "dpapi" if sys.platform == "win32" else ("keyring" if _keyring() else "")
         self.data = {"logins": [], "never": [], "ddg": ""}
         self.error = ""
+        self._unreadable = False   # nieudany odczyt: pierwszy zapis nie może zniszczyć starego pliku z hasłami
         self._load()
 
     def available(self):
@@ -2293,9 +2294,20 @@ class Vault(QObject):
             if raw:
                 self.data.update(json.loads(raw.decode("utf-8")))
         except Exception:
+            self._unreadable = True
             self.error = "Nie udało się odczytać zapisanych haseł (inne konto Windows albo uszkodzony plik)."
 
     def save(self):
+        if self._unreadable:
+            try:   # nieczytelny plik zostaje obok (np. do odczytu na właściwym koncie Windows) zamiast zostać nadpisany
+                if self.mode == "dpapi" and self.PATH.exists():
+                    import shutil
+                    shutil.copy2(self.PATH, self.PATH.with_name(f".luna_hasla.nieczytelny-{int(time.time())}.bin"))
+                elif self.mode == "keyring":
+                    self.error = "Nie udało się zapisać haseł – pęk kluczy systemu jest niedostępny."; return
+            except OSError:
+                self.error = "Nie udało się zapisać haseł."; return
+            self._unreadable = False
         raw = json.dumps(self.data, ensure_ascii=False).encode("utf-8")
         try:
             if self.mode == "dpapi":
@@ -2459,17 +2471,28 @@ class Store(QObject):
     def _load(path, default):
         try:
             return json.loads(path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return default
         except Exception:
+            try:   # uszkodzony plik (np. po awarii zasilania) zostaje obok – kolejny zapis go nie nadpisze bez śladu
+                path.replace(path.with_name(path.name + ".uszkodzony"))
+            except OSError:
+                pass
             return default
 
     @staticmethod
     def _write(path, data):
         if FROZEN[0]:   # po przywróceniu kopii – zamykające się okna nie nadpisują przywróconych plików
             return
-        try:
-            path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        text = json.dumps(data, ensure_ascii=False, indent=1)
+        try:   # zapis do pliku tymczasowego i podmiana – przerwany zapis nie zostawi połowy ustawień
+            tmp = path.with_name(path.name + ".tmp")
+            tmp.write_text(text, encoding="utf-8"); os.replace(tmp, path)
         except OSError:
-            pass
+            try:
+                path.write_text(text, encoding="utf-8")   # np. plik chwilowo zablokowany przez synchronizację w chmurze
+            except OSError:
+                pass
 
     def set_engine(self, name):
         CURRENT[0] = name
@@ -4026,7 +4049,10 @@ class WidgetHost(QObject):
         if wid not in WIDGETS:
             return
         sb = self.left if side == "left" else self.right
-        before = sb.frames[index].wid if index < len(sb.frames) else None
+        i = index
+        while i < len(sb.frames) and sb.frames[i].wid == wid:   # upuszczony na siebie – zostaje na swoim miejscu
+            i += 1
+        before = sb.frames[i].wid if i < len(sb.frames) else None
         other = "right" if side == "left" else "left"
         a = [w for w in self.store.side_order(side) if w != wid]
         a.insert(a.index(before) if before in a else len(a), wid)
@@ -4645,8 +4671,9 @@ def safe_eval(expr):
             return n.value
         if isinstance(n, ast.BinOp) and type(n.op) in ops:
             a, b = ev(n.left), ev(n.right)
-            if isinstance(n.op, ast.Pow) and abs(b) > 1000:
-                raise ValueError("wykładnik za duży")
+            if isinstance(n.op, ast.Pow) and (abs(b) > 1000 or (isinstance(a, int) and isinstance(b, int)
+                                                               and a.bit_length() * abs(b) > 100_000)):
+                raise ValueError("wykładnik za duży")   # np. ((9**999)**999)**9 zawiesiłoby okno na długo
             return ops[type(n.op)](a, b)
         if isinstance(n, ast.UnaryOp) and isinstance(n.op, (ast.UAdd, ast.USub)):
             return ev(n.operand) if isinstance(n.op, ast.UAdd) else -ev(n.operand)
@@ -5773,8 +5800,8 @@ class PingWidget(WidgetFrame):
 
     def stop(self):
         self.timer.stop()
-        if self.sock is not None:
-            self.sock.abort()
+        if self.sock is not None:   # bez tego pierwsza próba po ponownym pokazaniu liczyłaby się jako utracona
+            self.sock.abort(); self.sock.deleteLater(); self.sock = None
 
     def probe(self):
         from PyQt6.QtNetwork import QTcpSocket
@@ -5837,7 +5864,11 @@ class PwQrWidget(WidgetFrame):
         web = self.host.browser.web()
         t = web.url().toString() if web is not None else ""
         if t and t != self.text:
-            self.text = t; self.qr.setPixmap(qr_pixmap(t, px=3 if len(t) < 120 else 2))
+            self.text = t
+            try:
+                self.qr.setPixmap(qr_pixmap(t, px=3 if len(t) < 120 else 2))
+            except ValueError:   # adres za długi na kod QR (np. przekierowania logowania)
+                self.qr.clear(); self.qr_txt.setText("Adres tej strony jest za długi na kod QR"); return
             self.qr_txt.setText(t)
         elif not t:
             self.qr.clear(); self.qr_txt.setText("Otwórz stronę w karcie, aby utworzyć jej kod QR")
@@ -6427,7 +6458,9 @@ def page_look(dlg):
     def bg_changed(_):
         store.settings["bg"] = combo.currentData(); store.save_settings()
         BG.key = None; dlg.browser.bgframe._recompute(); dlg.host.repaint_all()
-        for w in WINDOWS:
+        for w in browser_windows():
+            if w is dlg.browser:
+                continue
             w.bgframe._recompute(); w.host.repaint_all()
             for t in w.all_tabs():   # ekran główny w ramce tylko w wyglądzie „Jak w filmie”
                 t._frame_margins()
@@ -6958,14 +6991,31 @@ def page_updates(dlg):
         row = QHBoxLayout(); row.addWidget(chk); row.addWidget(dl); row.addStretch(1); l.addLayout(row); l.addWidget(stat)
         dl.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(RELEASES_URL)))
 
+        hooked = []
+
+        def say(t):
+            try:
+                stat.setText(t)
+            except RuntimeError:   # okno ustawień już zamknięte
+                pass
+
         def check_now():
             rc = ReleaseCheck(dlg); stat.setText("Sprawdzanie…")
             def found(v, u):
                 if st.feature("auto_update") and AutoInstaller.supported() and rc.assets:
                     ai = auto_installer(); stat.setText("Pobieranie nowej wersji…")
-                    ai.progress.connect(lambda pc: stat.setText(f"Pobieranie nowej wersji… {pc}%"))
-                    ai.ready.connect(lambda vv, _p: stat.setText("Nowa wersja gotowa – zainstaluje się przy zamknięciu Luny."))
-                    ai.failed.connect(lambda m: stat.setText(f"Nie udało się pobrać: {m}. Użyj „Strona wydań”."))
+                    if not hooked:   # raz na stronę i rozłączenie po jej zamknięciu – bez narastania połączeń
+                        hooked.append([ai.progress.connect(lambda pc: say(f"Pobieranie nowej wersji… {pc}%")),
+                                       ai.ready.connect(lambda vv, _p: say("Nowa wersja gotowa – zainstaluje się przy zamknięciu Luny.")),
+                                       ai.failed.connect(lambda m: say(f"Nie udało się pobrać: {m}. Użyj „Strona wydań”."))])
+
+                        def unhook(*_):
+                            for c in hooked[0]:
+                                try:
+                                    QObject.disconnect(c)
+                                except (TypeError, RuntimeError):
+                                    pass
+                        stat.destroyed.connect(unhook)
                     dlg.browser.on_new_release(v, u, rc.assets)
                 else:
                     stat.setText("Dostępna nowa wersja – kliknij „Strona wydań”, aby ją pobrać.")
@@ -7920,9 +7970,17 @@ class HomePage(QWidget):
             return
         m = QMenu(self)
         a_edit, a_icon, a_del = m.addAction("Edytuj"), m.addAction("Odśwież ikonę"), m.addAction("Usuń")
+        row0 = self.grid.row(it)
+        b = dict(self.store.items[row0]) if 0 <= row0 < len(self.store.items) else None
         act = m.exec(self.grid.mapToGlobal(pos))
-        row = self.grid.row(it)
-        b = self.store.items[row]
+        # w czasie otwartego menu lista mogła się odświeżyć (np. pobrana ikona) – kafelek szukamy po nazwie i adresie
+
+        def find():
+            return next((i for i, x in enumerate(self.store.items)
+                         if b and x.get("url") == b["url"] and x.get("name") == b["name"]), -1)
+        row = find()
+        if act is None or row < 0:
+            return
         if act == a_del:
             del self.store.items[row]; self.store.save()
         elif act == a_icon:
@@ -7933,7 +7991,9 @@ class HomePage(QWidget):
                 return
             url, ok = QInputDialog.getText(self, "Edytuj", "Adres:", text=b["url"])
             if ok and url.strip():
-                url = normalize(url)
+                url = normalize(url); row = find()
+                if row < 0:
+                    return
                 self.store.items[row] = {"name": name.strip(), "url": url}
                 self.store.fetch_icon(url); self.store.save()
 
@@ -8531,7 +8591,11 @@ class TranslatePopup(QFrame):
 
 def show_qr(parent, url):
     d = QDialog(parent); d.setWindowTitle("Kod QR"); v = QVBoxLayout(d)
-    q = QLabel(); q.setPixmap(qr_pixmap(url, px=5)); q.setAlignment(Qt.AlignmentFlag.AlignCenter); v.addWidget(q)
+    q = QLabel(); q.setAlignment(Qt.AlignmentFlag.AlignCenter); v.addWidget(q)
+    try:
+        q.setPixmap(qr_pixmap(url, px=5))
+    except ValueError:
+        q.setText("Adres jest za długi na kod QR.")
     t = lbl(url[:120], "muted2", wrap=True); v.addWidget(t)
     bt = QPushButton("Kopiuj link"); bt.clicked.connect(lambda: QGuiApplication.clipboard().setText(url)); v.addWidget(bt)
     d.exec()
@@ -8819,6 +8883,12 @@ def _copy_db(path):
     return dst
 
 
+def _drop_copy(dst):
+    """Usuwa tymczasową kopię bazy z _copy_db (razem z jej folderem)."""
+    import shutil
+    shutil.rmtree(os.path.dirname(dst), ignore_errors=True)
+
+
 def import_bookmarks(profile):
     try:
         j = json.loads((Path(profile) / "Bookmarks").read_text(encoding="utf-8"))
@@ -8847,12 +8917,12 @@ def import_history(profile, limit=1000):
     p = Path(profile) / "History"
     if not p.exists():
         return []
-    db = sqlite3.connect(_copy_db(p))
+    dst = _copy_db(p); db = sqlite3.connect(dst)
     try:
         rows = db.execute("SELECT url, title, last_visit_time FROM urls WHERE hidden=0 AND url LIKE 'http%' "
                           "ORDER BY last_visit_time DESC LIMIT ?", (limit,)).fetchall()
     finally:
-        db.close()
+        db.close(); _drop_copy(dst)
     return [{"name": (t or "")[:200], "url": u, "t": int(max(0, lv / 1e6 - 11644473600))} for u, t, lv in rows]
 
 
@@ -8866,11 +8936,11 @@ def import_passwords(root, profile):
     ls = json.loads((Path(root) / "Local State").read_text(encoding="utf-8"))
     enc = base64.b64decode(ls["os_crypt"]["encrypted_key"])
     key = _dpapi(enc[5:] if enc.startswith(b"DPAPI") else enc, False)
-    db = sqlite3.connect(_copy_db(p))
+    dst = _copy_db(p); db = sqlite3.connect(dst)
     try:
         rows = db.execute("SELECT origin_url, username_value, password_value FROM logins WHERE blacklisted_by_user=0").fetchall()
     finally:
-        db.close()
+        db.close(); _drop_copy(dst)   # kopia bazy haseł innej przeglądarki nie może zostać w %TEMP%
     out, v20 = [], 0
     for origin, user, pv in rows:
         pv = bytes(pv or b"")
@@ -9508,9 +9578,12 @@ class SyncManager(QObject):
     # --- dane lokalne ---
     def collections(self):
         v = VAULT[0] if VAULT and VAULT[0].available() else None
-        return {"tiles": self.store.items, "bookmarks": Bookmarks.items(), "highlights": Highlights.data(),
+        cols = {"tiles": self.store.items, "bookmarks": Bookmarks.items(), "highlights": Highlights.data(),
                 "readlater": [dict(x) for x in ReadLater.get().items], "addresses": v.data.get("addresses", []) if v else [],
                 "settings": {k: self.store.settings[k] for k in SYNC_SETTINGS if k in self.store.settings}}
+        if v is not None and getattr(v, "_unreadable", False):
+            cols.pop("addresses")   # nieodczytane hasła = pusta lista – nie może nadpisać adresów na innych urządzeniach
+        return cols
 
     @staticmethod
     def _hash(x):
@@ -9522,7 +9595,10 @@ class SyncManager(QObject):
         for k, val in cols.items():
             h = self._hash(val); s = state.get(k) or {}
             if s.get("hash") != h:
-                s = {"hash": h, "mtime": now}; state[k] = s
+                # pierwszy raz widziana pusta (albo domyślna) kolekcja nie jest „nowsza” – świeża instalacja
+                # nie może przy pierwszej synchronizacji nadpisać zakładek i kafelków na drugim urządzeniu
+                fresh = not s and (not val or (k == "tiles" and val == DEFAULTS))
+                s = {"hash": h, "mtime": 0 if fresh else now}; state[k] = s
             out[k] = s["mtime"]
         return out
 
@@ -9554,7 +9630,7 @@ class SyncManager(QObject):
     @staticmethod
     def _tabs():
         out = []
-        for w in WINDOWS:
+        for w in browser_windows():
             try:
                 if not w.private:
                     out += [{"url": d["url"], "title": d.get("title", "")} for d in w.session_data()["tabs"] if d.get("url")]
@@ -9842,6 +9918,14 @@ class LinkManager(QObject, luna_link.Handler):
         return os.path.join(base, "Luna")
 
     def on_files_done(self, sender, paths):
+        if sys.platform == "win32":   # pliki z sieci dostają znacznik „pobrane z internetu” – Windows ostrzeże przed uruchomieniem
+            for p in paths:
+                try:
+                    with open(p + ":Zone.Identifier", "w", encoding="ascii") as z:
+                        z.write("[ZoneTransfer]\r\nZoneId=3\r\n")
+                except OSError:
+                    pass
+
         def done():
             w = self._win()
             if not w:
@@ -9863,7 +9947,10 @@ class LinkManager(QObject, luna_link.Handler):
     # --- w wątku interfejsu ---
     def _win(self):
         w = QApplication.activeWindow()
-        return w if isinstance(w, Browser) else (WINDOWS[0] if WINDOWS else None)
+        if isinstance(w, Browser):
+            return w
+        ws = browser_windows()   # Luna w tle albo aktywne jest okno dialogowe – główne okno, nie prywatne
+        return next((x for x in ws if not x.private), ws[0] if ws else None)
 
     def _say(self, text, icon="signal", ms=6000):
         w = self._win()
@@ -9944,9 +10031,9 @@ class LinkManager(QObject, luna_link.Handler):
         def run():
             try:
                 r = fn()
-            except (luna_link.LinkError, OSError) as e:
+            except Exception as e:   # także zła odpowiedź urządzenia (http.client, JSON) – stan nie może utknąć
                 if fail:
-                    msg = str(e); self.gui.later(lambda: fail(msg))
+                    msg = str(e) or e.__class__.__name__; self.gui.later(lambda: fail(msg))
                 return
             if done:
                 self.gui.later(lambda: done(r))
@@ -10169,9 +10256,15 @@ def page_devices(dlg):
                [(d["name"] + " (niesparowane)", d) for d in (lm.link.nearby.values() if lm.link else []) if not d.get("paired")]
         if not devs:
             QMessageBox.information(dlg, "Wyślij pliki", "Brak urządzeń – sparuj telefon albo włącz Lunę na drugim urządzeniu."); return
-        name, ok = QInputDialog.getItem(dlg, "Wyślij pliki", "Do urządzenia:", [d[0] for d in devs], 0, False)
+        labels = []
+        for d in devs:   # takie same nazwy (np. dwa „Telefon”) dostają numer – plik musi trafić do wybranego urządzenia
+            lab, n = d[0], 2
+            while lab in labels:
+                lab = f"{d[0]} ({n})"; n += 1
+            labels.append(lab)
+        name, ok = QInputDialog.getItem(dlg, "Wyślij pliki", "Do urządzenia:", labels, 0, False)
         if ok:
-            pick_and_send(dict(devs)[name])
+            pick_and_send(devs[labels.index(name)][1])
     pair.clicked.connect(do_pair); send.clicked.connect(send_any)
     for sig in (lm.peers_sig, lm.nearby_sig):
         sig.connect(refresh); w.destroyed.connect(lambda _=None, s=sig: safe_disconnect(s, refresh))
@@ -11289,7 +11382,7 @@ class TaskManager(LunaDialog):
     def fill(self):
         b = self.b; sel = self.rows[self.tree.indexOfTopLevelItem(self.tree.currentItem())] \
             if self.tree.currentItem() is not None and self.tree.indexOfTopLevelItem(self.tree.currentItem()) < len(self.rows) else None
-        tabs = [t for w in [b] + [x for x in WINDOWS if isinstance(x, Browser)] for t in w.all_tabs()]
+        tabs = [t for w in browser_windows() for t in w.all_tabs()]
         pids = {}
         for t in tabs:
             for v in t.views():
@@ -11744,7 +11837,10 @@ class ClearDataDialog(LunaDialog):
             for p in profs:
                 p.clearHttpCache()
         if self.opts["passwords"].isChecked() and VAULT and VAULT[0].available():
-            VAULT[0].data["logins"] = []; VAULT[0].save()
+            v = VAULT[0]; now = int(time.time()); dele = v.data.setdefault("deleted", {})
+            for x in v.data["logins"]:   # znaczniki usunięcia – inaczej synchronizacja przywróci hasła z innych urządzeń
+                dele[x["origin"] + "\n" + x["user"]] = now
+            v.data["logins"] = []; v.save()
         self.b.notice.info("Dane przeglądania zostały usunięte."); self.accept()
 
 
@@ -11856,6 +11952,12 @@ TERMS_URL = "https://z4k0lzakol.github.io/Luna/regulamin.html"
 LICENSES_URL = "https://z4k0lzakol.github.io/Luna/licencje.html"
 ZOOMS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0, 4.0, 5.0]
 WINDOWS = []   # dodatkowe okna (zwykłe i prywatne) – referencje, żeby nie zniknęły
+
+
+def browser_windows():
+    """Wszystkie otwarte okna Luny – główne (nie ma go na liście WINDOWS) jako pierwsze."""
+    ws = [w for w in QApplication.topLevelWidgets() if isinstance(w, Browser)]
+    return sorted(ws, key=lambda w: not getattr(w, 'primary', False))
 
 
 # Tryb czytania: nakładka w zamkniętym Shadow DOM (style strony jej nie psują), treść wyciągnięta heurystycznie
@@ -14163,7 +14265,7 @@ class Browser(QMainWindow):
         self.setCentralWidget(central)
         # drobne odświeżenia UI z debouncingiem (zdarzeń „changed” jest dużo: ikony, ładowanie stron)
         self._ui_t = QTimer(self); self._ui_t.setSingleShot(True); self._ui_t.timeout.connect(self._ui_refresh)
-        self.store.changed.connect(lambda: self._ui_t.start(150))
+        self._ui_t.setInterval(150); self.store.changed.connect(self._ui_t.start)   # połączenie znika razem z oknem
         self._sb_t = QTimer(self); self._sb_t.setSingleShot(True); self._sb_t.timeout.connect(self.update_sidebars)
         self._tabs_t = QTimer(self); self._tabs_t.setSingleShot(True); self._tabs_t.timeout.connect(self._apply_tabs)
         self._sleep_t = QTimer(self); self._sleep_t.timeout.connect(self._sleep_tick); self._sleep_t.start(60000)
@@ -14218,10 +14320,10 @@ class Browser(QMainWindow):
             QTimer.singleShot(900, self.show_tour)   # przewodnik po Lunie – raz (także po aktualizacji do nowego wyglądu)
         elif self.primary and not self.store.settings.get("onboarded"):
             self.store.settings["onboarded"] = True; self.store.save_soon()
-        if self.primary and len(WINDOWS) <= 1 and up.available():   # po aktualizacji: „Co nowego” (raz na wersję)
+        if self.primary and up.available():   # po aktualizacji: „Co nowego” (raz na wersję)
             up.news.connect(self._startup_news)
             QTimer.singleShot(3000, lambda: up.changes_since(self.store.settings.get("seen_head", "")))
-        if len(WINDOWS) <= 1 and self.store.feature("updates") and up.available() and not up.state:
+        if self.primary and self.store.feature("updates") and up.available() and not up.state:
             QTimer.singleShot(20000, lambda: self.store.feature("updates") and up.check())   # po starcie, w tle
         elif self.primary and getattr(sys, "frozen", False) and not msix_family() and not RELEASE_CHECK:   # zainstalowana Luna: wydania z GitHuba
             rc = ReleaseCheck(QApplication.instance()); RELEASE_CHECK.append(rc); rc.found.connect(self.on_new_release)
@@ -14464,7 +14566,7 @@ class Browser(QMainWindow):
             return
         mins = max(1, round(self._focus_len / 60)); held = FOCUS["held"]
         self._focus_until = 0.0; self._focus_t.stop(); self._focus_pomo = False
-        FOCUS["until"] = max([getattr(w, "_focus_until", 0) for w in list(WINDOWS) if w is not self] + [0.0])
+        FOCUS["until"] = max([getattr(w, "_focus_until", 0) for w in browser_windows() if w is not self] + [0.0])
         self.apply_focus_ui(); self.update_sidebars()
         if done:
             ui_sound("chime", 0.35)
@@ -14818,7 +14920,7 @@ class Browser(QMainWindow):
         żeby to panel był zalogowany. Zwraca True, gdy link został przejęty."""
         q = QUrl(url if "://" in url else "https://" + url)
         host = q.host().lower(); path = q.path()
-        if not self.store.feature("assistant") or not any(host.endswith(h) and path.startswith(p) for h, p in self.AI_LOGIN_LINKS):
+        if not self.store.feature("assistant") or not any((host == h or host.endswith("." + h)) and path.startswith(p) for h, p in self.AI_LOGIN_LINKS):
             return False
         if not self.assistant.isVisible():
             self.toggle_assistant()
@@ -15245,7 +15347,7 @@ class Browser(QMainWindow):
 
     # --- aktualizacje Luny (git) ---
     def on_update_result(self, st):
-        if not WINDOWS or WINDOWS[0] is not self or not st.get("behind"):
+        if not self.primary or not st.get("behind"):   # komunikat tylko w głównym oknie
             return
         n = st["behind"]
         if st.get("dirty"):
@@ -15285,7 +15387,7 @@ class Browser(QMainWindow):
                         [("Uruchom zainstalowaną", start_installed, True), ("Później", None, False)], icon="download")
 
     def on_new_release(self, ver, url, assets=None):
-        if WINDOWS and WINDOWS[0] is not self:
+        if not self.primary:
             return
         if assets is None:
             rc = self.sender()
@@ -15328,9 +15430,8 @@ class Browser(QMainWindow):
             self.notice.ask("Nie udało się zaktualizować Luny: " + (msg or "błąd git"), [("OK", None, False)], icon="app")
 
     def quit_all(self):
-        for w in list(WINDOWS):
+        for w in browser_windows()[::-1]:   # główne okno na końcu – zapisuje sesję
             w.close()
-        self.close()
 
     def sidebar_mode(self):
         f = self.store.feature
@@ -15829,7 +15930,7 @@ class Browser(QMainWindow):
         i = self.stack.indexOf(tab)
         if remember:
             self._remember_closed(tab, i)
-        self.bar.removeTab(i); self.stack.removeWidget(tab); tab.deleteLater()
+        self.stack.removeWidget(tab); self.bar.removeTab(i); tab.deleteLater()   # najpierw stos – currentChanged paska trafia we właściwą kartę
         self.stack.setCurrentIndex(self.bar.currentIndex())
         self.sync_address(); self.tabs_changed()
 
@@ -16570,7 +16671,8 @@ class Browser(QMainWindow):
             if self.tab_popup.isVisible() and self.cur() is not self._popup_from:   # wybrano kartę z listy – zamknij
                 self.tab_popup.hide()
         self.ws_btn.setToolTip(f"Przestrzeń robocza: {self.ws}")
-        self.store.settings["session"] = self.session_data(); self.store.save_soon()
+        if self.primary:   # sesję zapisuje tylko główne okno (karty z prywatnego okna nie mogą trafić na dysk)
+            self.store.settings["session"] = self.session_data(); self.store.save_soon()
 
     def cycle_tab(self, d):
         vis = [i for i in range(self.bar.count()) if self.bar.isTabVisible(i)]
@@ -16725,7 +16827,7 @@ class Browser(QMainWindow):
         self.switch_ws(ws[0])
         for t in mine:
             i = self.stack.indexOf(t)
-            self.bar.removeTab(i); self.stack.removeWidget(t); t.deleteLater()
+            self.stack.removeWidget(t); self.bar.removeTab(i); t.deleteLater()
         self.stack.setCurrentIndex(self.bar.currentIndex()); self.tabs_changed()
 
     def move_to_ws(self, t, name):
@@ -17204,7 +17306,8 @@ class Browser(QMainWindow):
             self.fill(view, logins[0]["user"], logins[0]["pw"])
 
     def fill(self, view, user, pw):
-        js = FILL_JS.replace("%U%", json.dumps(user)).replace("%P%", json.dumps(pw))
+        js = re.sub(r"%[UP]%", lambda m: json.dumps(user if m.group(0) == "%U%" else pw), FILL_JS)   # jedno przejście:
+        # nazwa użytkownika z napisem „%P%” nie może zepsuć skryptu
         view.page().runJavaScript(js, QWebEngineScript.ScriptWorldId.ApplicationWorld, lambda ok: None)
 
     def key_menu(self, m=None):
@@ -17776,6 +17879,12 @@ def self_uninstall(ask=True):
     except OSError:
         pass
     d = app_dir()
+    try:   # folder usuwamy tylko wtedy, gdy to zainstalowana Luna – nie np. Python albo rozpakowany .zip w Pobranych
+        installed = getattr(sys, "frozen", False) and d == install_dir().resolve()
+    except OSError:
+        installed = False
+    if not installed:
+        return True
     # jeden napis, nie lista: przy liście Python zamienia cudzysłowy na \", których cmd nie rozumie
     subprocess.Popen(f'cmd /c ping 127.0.0.1 -n 4 >nul & rmdir /s /q "{d}"', creationflags=0x08000000,
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=str(d.parent))

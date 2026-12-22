@@ -165,8 +165,15 @@ class Link {
   }
 
   // --- start / stop ---
-  Future<void> start() async {
-    if (_server != null) return;
+  Future<void>? _starting;
+
+  /// Dwa szybkie wywołania (np. przełącznik w czasie tworzenia certyfikatu) nie otwierają dwóch serwerów.
+  Future<void> start() {
+    if (_server != null) return Future.value();
+    return _starting ??= _start().whenComplete(() => _starting = null);
+  }
+
+  Future<void> _start() async {
     await ensureCert();
     final ctx = SecurityContext()
       ..useCertificateChainBytes(utf8.encode(st['cert'] as String))
@@ -660,6 +667,10 @@ class Link {
         await sink.close();
       } catch (_) {}
       if (await part.exists()) await part.delete();
+      if (s.accept.isEmpty) {   // ostatni plik się nie udał – wcześniej odebrane i tak trafiają do Pobranych
+        _sessions.remove(m.group(1));
+        if (s.saved.isNotEmpty) h.onFilesDone(s.sender, s.saved);
+      }
       return (400, {'error': 'plik odrzucony: ${e is FileSystemException ? e.message : e}'});
     }
   }

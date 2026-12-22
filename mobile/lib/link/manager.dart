@@ -87,6 +87,10 @@ class LinkManager extends LinkHandler with ChangeNotifier {
     try {
       await l.start();
       error = null;
+      if (!on) {   // wyłączone w czasie uruchamiania (np. przy tworzeniu certyfikatu) – serwer nie może zostać włączony
+        await l.stop();
+        return false;
+      }
     } catch (e) {
       error = 'Nie udało się włączyć połączenia: $e';
       notifyListeners();

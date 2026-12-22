@@ -9,6 +9,7 @@ import '../state.dart';
 
 /// Kolekcje telefonu ↔ nazwy z komputera: kafelki, zakładki, „Na później” ↔ „Do przeczytania”.
 const syncCols = {'tiles': 'name', 'bookmarks': 'title', 'readlater': 'title'};
+const _defaultTiles = {'https://www.google.com/', 'https://m.youtube.com/', 'https://pl.wikipedia.org/'};   // jak w LunaState.tiles
 
 List<Entry> _listOf(LunaState s, String col) => switch (col) {
       'tiles' => s.tiles,
@@ -50,7 +51,11 @@ class PhoneSync {
     final h = _hash(v);
     final cur = (_state[col] as Map?) ?? {};
     if (cur['hash'] != h) {
-      _state[col] = {'hash': h, 'mtime': DateTime.now().millisecondsSinceEpoch ~/ 1000};
+      // pierwszy raz widziana pusta (albo domyślna) kolekcja nie jest „nowsza” – świeżo zainstalowany telefon
+      // nie może przy pierwszej synchronizacji nadpisać zakładek i kafelków na komputerze
+      final urls = {for (final m in v) '${(m as Map)['url']}'};
+      final fresh = cur.isEmpty && (v.isEmpty || (col == 'tiles' && urls.length == _defaultTiles.length && urls.containsAll(_defaultTiles)));
+      _state[col] = {'hash': h, 'mtime': fresh ? 0 : DateTime.now().millisecondsSinceEpoch ~/ 1000};
     }
     return (_state[col] as Map)['mtime'] as int;
   }

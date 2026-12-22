@@ -389,8 +389,15 @@ class MainActivity : FlutterActivity() {
     private fun copyToCache(uris: List<Uri>): List<String> {
         val dir = File(cacheDir, "wyslij/${System.currentTimeMillis()}").apply { mkdirs() }
         return uris.mapNotNull { uri ->
-            val name = displayName(uri)
-            val dest = File(dir, name)
+            val name = displayName(uri).takeUnless { it == "." || it == ".." } ?: "plik"
+            // dwa pliki o tej samej nazwie (np. image.jpg z komunikatora) nie mogą się nadpisać
+            var dest = File(dir, name)
+            var i = 2
+            while (dest.exists()) {
+                val ext = if ('.' in name) "." + name.substringAfterLast('.') else ""
+                dest = File(dir, name.substringBeforeLast('.') + " ($i)" + ext)
+                i++
+            }
             contentResolver.openInputStream(uri)?.use { input -> dest.outputStream().use { input.copyTo(it, 1 shl 20) } } ?: return@mapNotNull null
             dest.absolutePath
         }
