@@ -1,0 +1,45 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Luna – TikTok 9:16</title><style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#080808;perspective:2400px;perspective-origin:540px 960px;
+ font-family:"Inter Display","Inter",sans-serif;color:#f3efe6;-webkit-font-smoothing:antialiased}
+#glow{position:absolute;left:-460px;top:-100px;width:2000px;height:2000px;background:radial-gradient(closest-side,rgba(243,239,230,.075),rgba(243,239,230,.02) 55%,transparent)}
+/* układ okna liczony w 3× (tyle pikseli mają zrzuty), żeby zbliżenia były ostre */
+#win{zoom:3;position:absolute;left:0;top:0;width:900px;height:1300px;transform-origin:0 0;border-radius:11px;overflow:hidden;background:#0c0c0c;
+ box-shadow:0 0 0 .8px #2c2c2c,0 40px 120px rgba(0,0,0,.8)}
+#win>*{position:absolute;left:0;top:0;display:none}
+#win>img.f{width:900px;height:1300px}
+#logo{left:17px!important;top:16px!important;width:22px;height:22px}
+#ghost{width:210px;height:34px;border-radius:9px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.75),0 0 0 1px rgba(243,239,230,.35)}
+#ghost img{position:absolute;left:-475px;top:-10px;width:900px;height:1300px}
+#cur{width:22px;height:22px;transform-origin:3px 2px}
+#ring{width:40px;height:40px;border-radius:50%;border:2px solid #f3efe6}
+#scrim{position:absolute;left:0;top:-300px;width:1080px;height:1200px;background:linear-gradient(180deg,#080808 0,#080808 62.5%,rgba(8,8,8,.86) 74.5%,transparent 97%)}
+#rows,#phones{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-style:preserve-3d}
+.row{position:absolute;left:0;width:1080px;height:101px;overflow:hidden}
+.row img{position:absolute;left:0;width:1080px}
+.ph{position:absolute;left:540px;top:1310px;width:690px;height:1533px;margin:-766px 0 0 -345px;border-radius:64px;overflow:hidden;background:#000;
+ box-shadow:0 0 0 3px #3a3835,0 0 0 13px #0d0d0d,0 0 0 15px #2a2927,0 60px 140px rgba(0,0,0,.8)}
+.ph img{width:100%;height:100%;display:block}
+.cap{position:absolute;left:84px;width:930px;font-weight:700;letter-spacing:-.04em;line-height:1.04;white-space:nowrap}
+.cap.c{left:0;width:1080px;text-align:center}
+.cap .ln{display:block}
+.cap .w{display:inline-block;overflow:hidden;padding:.06em .06em .2em;margin:-.06em -.06em -.2em;vertical-align:top}
+.cap .w i{display:inline-block;font-style:normal;will-change:transform}
+.dim{color:#8f8b83}
+.key{display:inline-block;border-radius:30px;background:linear-gradient(#262524,#191817);box-shadow:0 0 0 2px #3d3b37,0 10px 0 #0e0e0d,0 24px 40px rgba(0,0,0,.6);padding:14px 40px 20px;margin-right:26px;font-size:104px;letter-spacing:-.03em;font-weight:600}
+#end{position:absolute;left:0;top:0;width:1080px;height:1920px;display:none}
+#end img{position:absolute;left:540px;top:690px;width:360px;height:360px;margin:-180px 0 0 -180px}
+#pill{position:absolute;left:50%;top:1330px;transform-origin:50% 50%;background:#f3efe6;color:#0c0c0c;border-radius:80px;padding:30px 54px 32px;font-weight:650;font-size:46px;letter-spacing:-.02em;white-space:nowrap}
+</style></head><body><div id="stage"><div id="glow"></div><div id="rows"></div>
+<div id="win">
+<img class="f" id="home" src="kadry/home.jpg"><img class="f" id="home_r" src="kadry/home_r.jpg"><img class="f" id="side_r" src="kadry/home_r.jpg">
+<img class="f" id="top_h" src="kadry/home.jpg"><img class="f" id="moon" src="kadry/moon.jpg"><img class="f" id="drag0" src="kadry/drag0.jpg"><img class="f" id="drag1" src="kadry/drag1.jpg">
+<img class="f" id="split" src="kadry/split.jpg"><img class="f" id="sun" src="kadry/split.jpg">
+<img class="f" id="menu" src="kadry/shield.jpg"><img class="f" id="ai" src="kadry/ai.jpg"><img class="f" id="aip" src="kadry/ai.jpg"><img class="f" id="apps" src="kadry/apps.jpg">
+<img class="f" id="pal" src="kadry/pal0.jpg"><img class="f" id="reader" src="kadry/reader.jpg">
+<img id="logo" src="../../luna-logo.png"><div id="ghost"><img src="kadry/moon.jpg"></div><div id="ring"></div>
+<svg id="cur" viewBox="0 0 22 22"><path d="M3 2 L3 17.2 L6.9 13.6 L9.4 19.4 L12 18.3 L9.6 12.6 L14.9 12.3 Z" fill="#fff" stroke="#111" stroke-width="1.1" stroke-linejoin="round"/></svg>
+</div><div id="phones"></div><div id="scrim"></div><div id="caps"></div>
+<div id="end"><img src="../../luna-logo.png"><div id="pill">z4k0lzakol.github.io/Luna</div></div>
+</div><script src="film.js"></script></body></html>

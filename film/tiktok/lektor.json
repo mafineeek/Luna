@@ -1,0 +1,17 @@
+{
+  "opis": "Kwestie lektora. start/koniec – okno na kwestię w sekundach filmu (napisy są zgrane z tymi czasami).",
+  "model": "eleven_multilingual_v2",
+  "ustawienia_glosu": { "stability": 0.45, "similarity_boost": 0.8, "style": 0.25, "use_speaker_boost": true, "speed": 1.05 },
+  "kwestie": [
+    { "id": "01", "start": 0.10, "koniec": 2.35, "tekst": "Ile masz otwartych kart? Za dużo.", "napis": "Ile masz otwartych kart? Za dużo." },
+    { "id": "02", "start": 2.75, "koniec": 6.00, "tekst": "To jest Luna. Cały dzień w jednym oknie.", "napis": "To jest Luna. Cały dzień w jednym oknie." },
+    { "id": "03", "start": 6.30, "koniec": 8.35, "tekst": "Przeciągnij kartę na stronę…", "napis": "Przeciągnij kartę na stronę…" },
+    { "id": "04", "start": 8.60, "koniec": 10.35, "tekst": "…i masz dwie naraz.", "napis": "…i masz dwie naraz." },
+    { "id": "05", "start": 10.60, "koniec": 13.90, "tekst": "Reklamy i śledzenie? Zablokowane.", "napis": "Reklamy i śledzenie? Zablokowane." },
+    { "id": "06", "start": 14.15, "koniec": 17.25, "tekst": "Asystent AI obok strony. Komunikatory też.", "napis": "Asystent AI obok strony. Komunikatory też." },
+    { "id": "07", "start": 17.45, "koniec": 20.15, "tekst": "Kontrol ka. Kilka liter i gotowe.", "napis": "Ctrl+K. Kilka liter i gotowe." },
+    { "id": "08", "start": 20.45, "koniec": 22.75, "tekst": "Tryb czytania. Zero rozpraszaczy.", "napis": "Tryb czytania. Zero rozpraszaczy." },
+    { "id": "09", "start": 23.00, "koniec": 25.40, "tekst": "Na Androidzie też działa.", "napis": "Na Androidzie też działa." },
+    { "id": "10", "start": 25.95, "koniec": 28.80, "tekst": "Luna. Za darmo i bez konta. Pobierz.", "napis": "Luna. Za darmo i bez konta. Pobierz." }
+  ]
+}
